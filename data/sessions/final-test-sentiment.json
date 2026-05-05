@@ -1,0 +1,17 @@
+{
+  "session_id": "final-test-sentiment",
+  "session_name": "Session final-te",
+  "created_at": "2026-04-24T16:40:30.850035",
+  "updated_at": "2026-04-24T16:40:30.850039",
+  "interactions": [
+    {
+      "timestamp": "2026-04-24T16:40:30.849724",
+      "question": "Top 5 clients les plus satisfaits",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN ",
+      "row_count": 1,
+      "response": "Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN (C0050.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n3. DOUMBO ABLAYE (C0092.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n4. HOTEL RADISSON BLUE (C0105.AO)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n5. FOFANA SIRAMANA (C0111.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n"
+    }
+  ],
+  "interaction_count": 1
+}

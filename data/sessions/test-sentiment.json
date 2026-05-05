@@ -1,0 +1,65 @@
+{
+  "session_id": "test-sentiment",
+  "session_name": "Session test-sen",
+  "created_at": "2026-04-24T16:37:14.469932",
+  "updated_at": "2026-04-24T16:51:00.223281",
+  "interactions": [
+    {
+      "timestamp": "2026-04-24T16:37:14.469648",
+      "question": "Top 5 clients les plus satisfaits",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN ",
+      "row_count": 1,
+      "response": "Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN (C0050.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n3. DOUMBO ABLAYE (C0092.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n4. HOTEL RADISSON BLUE (C0105.AO)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n5. FOFANA SIRAMANA (C0111.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n"
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.114190",
+      "question": "Top 5 clients les plus satisfaits",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN ",
+      "row_count": 1,
+      "response": "Top 5 clients les plus satisfaits :\n1. BALLA KONDE---NE PAS TOUCHER CE COMPTE (C0047.AB)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n2. BENGHIN (C0050.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n3. DOUMBO ABLAYE (C0092.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n4. HOTEL RADISSON BLUE (C0105.AO)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n5. FOFANA SIRAMANA (C0111.AA)\n   Score moyen: 0.94\n   Ratio positif: 0.0%\n   Total commentaires: 1\n\n"
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.135796",
+      "question": "Clients avec le plus mauvais sentiment",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=Top 5 clients avec le pire sentiment :\n1. AMONDO DJIGUIBA---BACO DJIKORONI (C0031.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n2. APDS.02 -",
+      "row_count": 1,
+      "response": "Top 5 clients avec le pire sentiment :\n1. AMONDO DJIGUIBA---BACO DJIKORONI (C0031.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n2. APDS.02 - AU PARADIS DU SOMMEIL (C0035.AB)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n3. BASSIROU SINGARE (C0048.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n4. CHEICK AHMAD TIDIANE FOFANA (C0068.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n5. ADAMA TRAORE - DEPOT KOUTIALA (C0076.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n"
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.171439",
+      "question": "Analyse des sentiments par segment",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=La segmentation sentiment montre que le cluster 'Dissatisfied' a le score moyen le plus \u00e9lev\u00e9 (0.88).",
+      "row_count": 1,
+      "response": "La segmentation sentiment montre que le cluster 'Dissatisfied' a le score moyen le plus \u00e9lev\u00e9 (0.88)."
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.192035",
+      "question": "Quels sont les clients les plus m\u00e9contents",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=Top 5 clients avec le pire sentiment :\n1. AMONDO DJIGUIBA---BACO DJIKORONI (C0031.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n2. APDS.02 -",
+      "row_count": 1,
+      "response": "Top 5 clients avec le pire sentiment :\n1. AMONDO DJIGUIBA---BACO DJIKORONI (C0031.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n2. APDS.02 - AU PARADIS DU SOMMEIL (C0035.AB)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n3. BASSIROU SINGARE (C0048.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n4. CHEICK AHMAD TIDIANE FOFANA (C0068.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n5. ADAMA TRAORE - DEPOT KOUTIALA (C0076.AA)\n   Score moyen: 0.36\n   Ratio positif: 100.0%\n   Total commentaires: 1\n\n"
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.208214",
+      "question": "Classement des clients par satisfaction",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=D\u00e9sol\u00e9, je n'ai pas trouv\u00e9 de r\u00e9ponse de sentiment pr\u00e9cise pour cette question. Essayez une question plus directe sur les sentiments clients.",
+      "row_count": 1,
+      "response": "D\u00e9sol\u00e9, je n'ai pas trouv\u00e9 de r\u00e9ponse de sentiment pr\u00e9cise pour cette question. Essayez une question plus directe sur les sentiments clients."
+    },
+    {
+      "timestamp": "2026-04-24T16:51:00.222518",
+      "question": "Repartition des sentiments clients",
+      "sql_generated": "SENTIMENT_QUERY",
+      "result_summary": "1 row: type=sentiment_result, answer=D\u00e9sol\u00e9, je n'ai pas trouv\u00e9 de r\u00e9ponse de sentiment pr\u00e9cise pour cette question. Essayez une question plus directe sur les sentiments clients.",
+      "row_count": 1,
+      "response": "D\u00e9sol\u00e9, je n'ai pas trouv\u00e9 de r\u00e9ponse de sentiment pr\u00e9cise pour cette question. Essayez une question plus directe sur les sentiments clients."
+    }
+  ],
+  "interaction_count": 7
+}

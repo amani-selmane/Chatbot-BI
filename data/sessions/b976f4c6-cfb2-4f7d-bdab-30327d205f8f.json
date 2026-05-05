@@ -1,0 +1,17 @@
+{
+  "session_id": "b976f4c6-cfb2-4f7d-bdab-30327d205f8f",
+  "session_name": "Session b976f4c6",
+  "created_at": "2026-04-24T16:16:28.989112",
+  "updated_at": "2026-04-24T16:16:29.219807",
+  "interactions": [
+    {
+      "timestamp": "2026-04-24T16:16:29.219289",
+      "question": "Quel est mon CA de 2024 ?",
+      "sql_generated": "BI_QUERY",
+      "result_summary": "2 rows",
+      "row_count": 2,
+      "response": "Chiffre d'affaires: 1,195,735 BnFCFA"
+    }
+  ],
+  "interaction_count": 1
+}
