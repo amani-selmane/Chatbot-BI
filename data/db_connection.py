@@ -34,6 +34,7 @@ class ConnectionPool:
                 f"DATABASE={settings.DB_DATABASE};"
                 f"UID={settings.DB_USERNAME};"
                 f"PWD={settings.DB_PASSWORD};"
+                "Connection Timeout=5;"
             )
         else:
             return (
@@ -41,6 +42,7 @@ class ConnectionPool:
                 f"SERVER={settings.DB_SERVER};"
                 f"DATABASE={settings.DB_DATABASE};"
                 "Trusted_Connection=yes;"
+                "Connection Timeout=5;"
             )
     
     def get_connection(self) -> pyodbc.Connection:
@@ -161,9 +163,40 @@ def execute_query(sql_query: str, params: tuple = None) -> List[Dict[str, Any]]:
         get_connection_pool().return_connection(conn)
 
 
+ALLOWED_DW_TABLES = {
+    "dbo.Fact_Sales",
+    "dbo.Fact_Purchase",
+    "dbo.Fact_Customer_Payment_Detail",
+    "dbo.Fact_Vendor_Payment_Detail",
+    "dbo.Fact_of_Stock_Management",
+    "dbo.Customer_DW",
+    "dbo.Location_DW",
+    "dbo.Vendor_DW",
+    "dbo.Item_DW",
+    "dbo.Date_DW",
+    "dbo.Item_Category_DW",
+    "dbo.Company_Name",
+}
+
+ALLOWED_TABLE_ORDER = [
+    "dbo.Fact_Sales",
+    "dbo.Fact_Purchase",
+    "dbo.Fact_Customer_Payment_Detail",
+    "dbo.Fact_Vendor_Payment_Detail",
+    "dbo.Fact_of_Stock_Management",
+    "dbo.Customer_DW",
+    "dbo.Location_DW",
+    "dbo.Vendor_DW",
+    "dbo.Item_DW",
+    "dbo.Date_DW",
+    "dbo.Item_Category_DW",
+    "dbo.Company_Name",
+]
+
+
 def get_database_tables() -> List[str]:
     """
-    Returns a list of table names available in the current database.
+    Returns a filtered list of DW table names to expose to the BI assistant.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -172,7 +205,10 @@ def get_database_tables() -> List[str]:
             "SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE'"
         )
         rows = cursor.fetchall()
-        return [f"{schema}.{name}" for schema, name in rows]
+        filtered = [f"{schema}.{name}" for schema, name in rows if f"{schema}.{name}" in ALLOWED_DW_TABLES]
+        # Preserve desired ordering when possible
+        ordered = [table for table in ALLOWED_TABLE_ORDER if table in filtered]
+        return ordered
     finally:
         cursor.close()
         get_connection_pool().return_connection(conn)
@@ -180,8 +216,8 @@ def get_database_tables() -> List[str]:
 
 def get_database_schema() -> List[str]:
     """
-    Returns a concise list of table names with their columns for the current database.
-    Optimized for LLM processing - shows key fact and dimension tables only.
+    Returns a concise list of allowed DW table names with their columns.
+    Only key fact and dimension tables are exposed.
     """
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -191,29 +227,24 @@ def get_database_schema() -> List[str]:
         )
         rows = cursor.fetchall()
         schema_map = {}
-        
-        # Prioritize fact and dimension tables, limit schema size
-        priority_keywords = ['Fact_', 'D_', '_view', 'Detail']
-        
+
         for schema, table, column in rows:
             table_full = f"{schema}.{table}"
-            # Skip if we have too many tables (limit to ~15 key tables)
-            if len(schema_map) >= 15 and table_full not in schema_map:
+            if table_full not in ALLOWED_DW_TABLES:
                 continue
-            
+
             if table_full not in schema_map:
                 schema_map[table_full] = []
             schema_map[table_full].append(f"[{column}]")
-        
-        # Format as: [dbo].[TableName]([Col1], [Col2], ...)
+
         result = []
-        for table_full, columns in sorted(schema_map.items()):
-            parts = table_full.split('.')
-            formatted_table = f"[{parts[0]}].[{parts[1]}]"
-            # Limit columns shown per table (show first 15)
-            limited_cols = columns[:15]
+        for table_full in ALLOWED_TABLE_ORDER:
+            if table_full not in schema_map:
+                continue
+            formatted_table = f"[{table_full.split('.')[0]}].[{table_full.split('.')[1]}]"
+            limited_cols = schema_map[table_full][:15]
             result.append(f"{formatted_table}({', '.join(limited_cols)})")
-        
+
         return result
     finally:
         cursor.close()

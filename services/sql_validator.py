@@ -16,23 +16,25 @@ class SQLValidator:
     4. Check for valid bracket syntax for identifiers
     """
     
-    # Whitelist: Table names from fallback SQL templates (core patterns)
+    # Whitelist: Table names from actual database
     ALLOWED_TABLES = {
-        '[dbo].[Fact_CustomerPayementDetail]',
-        '[dbo].[D_customer]',
-        '[dbo].[D_item]',
-        '[dbo].[D_ValueEntries]',
-        '[dbo].[D_CustomerLedgerEntry]',
-        '[dbo].[D_VendorLedgerEntry]',
-        '[dbo].[D_ItemLedgerEntry]',
+        '[dbo].[Fact_Sales]',
+        '[dbo].[Customer_DW]',
+        '[dbo].[Item_DW]',
+        '[dbo].[Customer_ledger_entry_DW]',
+        '[dbo].[Vendor_ledg_entry_DW]',
+        '[dbo].[Item_ledger_entry_DW]',
+        '[dbo].[Fact_Customer_Payment_Detail]',
+        '[dbo].[Fact_Vendor_Payment_Detail]',
         # Alternative formats (case-insensitive, without schema)
-        '[Fact_CustomerPayementDetail]',
-        '[D_customer]',
-        '[D_item]',
-        '[D_ValueEntries]',
-        '[D_CustomerLedgerEntry]',
-        '[D_VendorLedgerEntry]',
-        '[D_ItemLedgerEntry]',
+        '[Fact_Sales]',
+        '[Customer_DW]',
+        '[Item_DW]',
+        '[Customer_ledger_entry_DW]',
+        '[Vendor_ledg_entry_DW]',
+        '[Item_ledger_entry_DW]',
+        '[Fact_Customer_Payment_Detail]',
+        '[Fact_Vendor_Payment_Detail]',
     }
     
     # Dangerous keywords that should not appear in SELECT queries
@@ -101,7 +103,7 @@ class SQLValidator:
             return False, (
                 f"Table reference(s) not allowed: {', '.join(invalid_tables)}. "
                 f"All table references must use bracket syntax [schema].[table] or [table]. "
-                f"Example: [dbo].[Fact_CustomerPayementDetail]"
+                f"Example: [dbo].[Fact_Customer_Payment_Detail]"
             )
         
         return True, ""

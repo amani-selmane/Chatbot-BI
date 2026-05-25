@@ -1,7 +1,8 @@
 """RAG (Retrieval Augmented Generation) service for KPI and business definitions."""
 
 import os
-from typing import List, Dict, Any, Tuple
+import re
+from typing import List, Dict, Any, Tuple, Optional
 import numpy as np
 
 from config.logger import get_logger
@@ -58,6 +59,7 @@ class RAGService:
     def __init__(self, doc_dir: str = "rag_documents") -> None:
         self.doc_dir = doc_dir
         self.vector_store = SimpleVectorStore()
+        self.local_vector_store = SimpleVectorStore()
         self.embedder = None
         self._initialized = False
 
@@ -87,6 +89,7 @@ class RAGService:
                         content = f.read()
                         chunks = self._chunk_text(content, chunk_size=300)
                         self.embed_documents(chunks, source=filename)
+                        self.embed_local_documents(chunks, source=filename)
                     logger.info(f"Loaded {len(chunks)} chunks from {filename}")
                 except Exception as e:
                     logger.error(f"Failed to load {filename}: {e}")
@@ -102,23 +105,124 @@ class RAGService:
             emb = self.embedder.encode(doc)
             self.vector_store.add_document(doc, np.array(emb), {"source": source})
 
-    def retrieve_context(self, query: str, top_k: int = 3) -> str:
-        """Retrieve relevant context for a query."""
-        if not self._initialized or not self.embedder:
-            return ""
+    def embed_local_documents(self, documents: List[str], source: str = "local") -> None:
+        """Embed documents for local fast search."""
+        if not self.embedder:
+            return
+
+        for doc in documents:
+            if not doc.strip():
+                continue
+            emb = self.embedder.encode(doc)
+            self.local_vector_store.add_document(doc, np.array(emb), {"source": source})
+
+    VAGUE_BI_PATTERNS = [
+        "analyse bi", "analyse complète", "faire une analyse",
+        "bi", "kpi", "indicateurs", "tableau de bord",
+        "performance", "chiffres", "bilan", "synthèse",
+    ]
+    BI_EXPANSION = " ventes montant client chiffre affaires quantité revenue"
+
+    SCHEMA_PATTERNS = [
+        "quelle table", "quelles tables", "table disponible",
+        "what tables", "available table",
+        "autres tables", "other tables",
+        "que contient", "liste des tables",
+        "schéma", "tables disponibles",
+        "donne moi la liste", "list of tables",
+    ]
+    CATALOG_QUERIES = [
+        "données", "ventes", "client", "produit",
+        "stock", "fournisseur", "achat", "facture",
+        "écriture", "mouvement", "paie", "compta",
+    ]
+
+    def _expand_bi_query(self, query: str) -> str:
+        """Expand vague BI queries with KPI keywords for better fact table retrieval."""
+        lower = query.lower()
+        for pattern in self.VAGUE_BI_PATTERNS:
+            if pattern in lower:
+                return query + self.BI_EXPANSION
+        return query
+
+    def _search_local_documents(self, query: str, top_k: int = 3):
+        """Search local KPI and business docs for definitional questions."""
+        if not self.embedder or not self.local_vector_store.embeddings:
+            return []
+
+        embedding = self.embedder.encode(query)
+        return self.local_vector_store.search(np.array(embedding), top_k=top_k)
+
+    def _format_local_results(self, results) -> str:
+        """Format local documentation results into concise context."""
+        lines = []
+        for idx, (doc, score) in enumerate(results, start=1):
+            lines.append(f"**Source {idx}, score {score:.2f}**")
+            for line in doc.splitlines():
+                text = line.strip()
+                if not text:
+                    continue
+                lines.append(text)
+                if len(lines) >= 12:
+                    break
+            lines.append("")
+        return "\n".join(lines).strip()
+
+    def _is_schema_question(self, query: str) -> bool:
+        """Detect if user is asking about available tables / schema."""
+        lower = query.lower()
+        return any(p in lower for p in self.SCHEMA_PATTERNS)
+
+    def _discover_table_catalog(self) -> str:
+        """Return database table list using metadata rather than Pinecone."""
+        try:
+            from data.db_connection import get_database_tables
+            tables = get_database_tables()
+            if not tables:
+                return "Aucune table disponible ou le schéma n'a pas pu être récupéré."
+
+            lines = ["## 📚 Tables disponibles dans la base de données\n"]
+            lines.append("| Table |")
+            lines.append("|-------|")
+            for table in tables:
+                lines.append(f"| {table} |")
+            lines.append("")
+            lines.append(f"*{len(tables)} tables listées*")
+            lines.append("Posez une question sur une table ou une mesure spécifique pour obtenir des détails métiers.")
+            return "\n".join(lines)
+        except Exception as e:
+            logger.error(f"Schema discovery failed: {e}")
+            return "Impossible de récupérer le schéma de la base de données."
+
+    def format_context(self, results: List[Dict[str, Any]]) -> str:
+        """Format Pinecone results as readable context for the LLM."""
+        from services.prompt_template import format_context_table
+        return format_context_table(results)
+
+    def retrieve_context(self, query: str, top_k: int = 5, raw: bool = False):
+        """Retrieve relevant context for a query using Pinecone."""
+        if self._is_schema_question(query):
+            return self._discover_table_catalog()
+
+        if self.is_definitional_question(query):
+            local_results = self._search_local_documents(query, top_k=3)
+            if local_results:
+                return self._format_local_results(local_results)
 
         try:
-            query_emb = np.array(self.embedder.encode(query))
-            results = self.vector_store.search(query_emb, top_k)
+            expanded = self._expand_bi_query(query)
+            from services.pinecone_store import get_pinecone_store
+
+            ps = get_pinecone_store()
+            results = ps.search_all(expanded, top_k=top_k)
 
             if not results:
-                return ""
+                return [] if raw else ""
 
-            context_lines = ["Relevant business definitions:\n"]
-            for doc, score in results:
-                context_lines.append(f"• {doc}\n")
+            if raw:
+                return results
 
-            return "".join(context_lines)
+            return self.format_context(results)
         except Exception as e:
             logger.error(f"RAG retrieval failed: {e}")
             return ""
@@ -204,3 +308,43 @@ def get_rag_service() -> RAGService:
     if not _global_rag_service._initialized:
         _global_rag_service.initialize()
     return _global_rag_service
+
+
+def register_sql_embeddings(
+    sql_results: List[Dict[str, Any]],
+    table_name: str,
+    include_columns: Optional[List[str]] = None
+) -> int:
+    """
+    Register SQL query results as embeddings for semantic search.
+    
+    Args:
+        sql_results: List of row dictionaries from SQL query
+        table_name: Name of the source table
+        include_columns: Only embed these columns (None = all)
+    
+    Returns:
+        Number of embeddings stored
+    """
+    from services.pinecone_store import get_pinecone_store
+    
+    ps = get_pinecone_store()
+    return ps.upsert_table(table_name, sql_results, include_columns)
+
+
+def search_sql_context(query: str, table_name: str, top_k: int = 3) -> List[Dict[str, Any]]:
+    """
+    Search SQL embeddings for a query.
+    
+    Args:
+        query: Search query
+        table_name: Which SQL table to search
+        top_k: Number of results
+    
+    Returns:
+        List of matching results with scores
+    """
+    from services.pinecone_store import get_pinecone_store
+    
+    ps = get_pinecone_store()
+    return ps.search(query, table_name, top_k)

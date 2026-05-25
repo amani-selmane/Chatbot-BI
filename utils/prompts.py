@@ -24,37 +24,37 @@ PATTERN RECOGNITION:
 - "which customer/product" → SELECT ... WHERE ... ORDER BY DESC
 
 DATA FACTS (reference these in queries):
-- Amounts are stored in [Amount] field
+- Sales amounts are stored in [Sales Amount (Actual)] field
 - Dates in [Posting Date] field
-- Customers identified by [Customer No_]
-- Entries tracked in [D_CustomerLedgerEntry], [Fact_CustomerPayementDetail]
-- Use [D_customer] table to get [Name] field
+- Customers identified by [Customer_Key]
+- Entries tracked in [Customer_ledger_entry_DW], [Fact_Customer_Payment_Detail]
+- Use [Customer_DW] table to get [Name] field
 
 COLUMN EXAMPLES (COPY EXACTLY):
-- [Customer No_], [Name], [Amount], [Posting Date]
+- [Customer_Key], [Name], [Sales Amount (Actual)], [Posting Date]
 - [Entry No_], [Document No_], [Due Date]
-- [Fact_CustomerPayementDetail], [D_customer], [D_CustomerLedgerEntry]
+- [Fact_Customer_Payment_Detail], [Customer_DW], [Customer_ledger_entry_DW]
 
 QUERY EXAMPLES:
 Q: "Top 5 customers by sales?"
-A: SELECT TOP 5 c.[No_], c.[Name], SUM(f.[Amount]) AS [Total Sales] 
-   FROM [dbo].[D_customer] c 
-   INNER JOIN [dbo].[Fact_CustomerPayementDetail] f ON c.[No_] = f.[Customer No_] 
+A: SELECT TOP 5 c.[No_], c.[Name], SUM(f.[Sales Amount (Actual)]) AS [Total Sales] 
+   FROM [dbo].[Customer_DW] c 
+   INNER JOIN [dbo].[Fact_Sales] f ON c.[No_] = f.[Customer_Key] 
    GROUP BY c.[No_], c.[Name] 
    ORDER BY [Total Sales] DESC
 
 Q: "Show customers with past due payments"
-A: SELECT cle.[Customer No_], c.[Name], cle.[Due Date], SUM(cle.[Outstanding Amount]) AS [Overdue]
-   FROM [dbo].[D_CustomerLedgerEntry] cle
-   LEFT JOIN [dbo].[D_customer] c ON c.[No_] = cle.[Customer No_]
+A: SELECT cle.[Customer No_], c.[Name], cle.[Due Date], SUM(cle.[Balance]) AS [Overdue]
+   FROM [dbo].[Customer_ledger_entry_DW] cle
+   LEFT JOIN [dbo].[Customer_DW] c ON c.[No_] = cle.[Customer No_]
    WHERE cle.[Open] = 1 AND cle.[Due Date] < CAST(GETDATE() AS DATE)
    GROUP BY cle.[Customer No_], c.[Name], cle.[Due Date]
    ORDER BY [Overdue] DESC
 
 Q: "Revenue by month for last 10 months?"
 A: SELECT DATEFROMPARTS(YEAR([Posting Date]), MONTH([Posting Date]), 1) AS [Month],
-          SUM([Amount]) AS [Monthly Revenue]
-   FROM [dbo].[Fact_CustomerPayementDetail]
+          SUM([Sales Amount (Actual)]) AS [Monthly Revenue]
+   FROM [dbo].[Fact_Sales]
    WHERE [Posting Date] >= DATEADD(MONTH, -10, GETDATE())
    GROUP BY YEAR([Posting Date]), MONTH([Posting Date])
    ORDER BY [Month] DESC

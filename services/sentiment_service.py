@@ -1,6 +1,8 @@
 """
 Sentiment Analysis Service
-Handles reading and querying sentiment data from Excel files
+Handles reading and querying sentiment data from Excel files.
+
+These Excel datasets are used only for sentiment/segmentation analysis and are NOT indexed into Pinecone.
 """
 
 import pandas as pd
@@ -46,37 +48,8 @@ class SentimentService:
         return self._segmentation_df
 
     def is_sentiment_question(self, question: str) -> bool:
-        """Check if question is about sentiment analysis - strict detection to avoid BI conflicts"""
-        # Core sentiment patterns that are unambiguous
-        strong_sentiment_patterns = [
-            'sentiment', 'commentaire', 'avis', 'feedback', 'satisfaction',
-            'positif', 'négatif', 'neutre', 'analyse sentiment', 'sentiment analysis',
-            'commentaires clients', 'customer feedback', 'reviews',
-            'mauvais sentiment', 'bon sentiment', 'sentiment moyen', 'score sentiment',
-            'ratio positif', 'ratio négatif', 'distribution sentiment', 'répartition sentiment',
-            'segmentation sentiment', 'analyse des sentiments'
-        ]
-        
-        question_lower = question.lower()
-        
-        # Check for strong sentiment keywords first
-        has_strong_sentiment = any(pattern in question_lower for pattern in strong_sentiment_patterns)
-        
-        # Additional patterns for satisfaction/dissatisfaction
-        satisfaction_patterns = [
-            'clients satisfaits', 'clients insatisfaits', 'clients mécontents', 'clients contents',
-            'clients les plus satisfaits', 'clients les plus mécontents', 'mauvais sentiment',
-            'pire sentiment', 'clients positifs', 'clients négatifs'
-        ]
-        has_satisfaction = any(pattern in question_lower for pattern in satisfaction_patterns)
-        
-        # Exclude BI questions from sentiment detection
-        exclude_patterns = ['ca ', 'vente', 'revenue', 'achat', 'encaissement', 'décaissement', 
-                           'chiffre d\'affaires', 'par mois', 'par région', 'par trimestre',
-                           'total ', 'somme ', 'montant ', 'progression', 'baisse']
-        is_bi_question = any(pattern in question_lower for pattern in exclude_patterns)
-        
-        return (has_strong_sentiment or has_satisfaction) and not is_bi_question
+        """Sentiment analysis disabled — Excel files removed. Always routes to DW tables."""
+        return False
 
     def get_sentiment_stats(self) -> Dict[str, Any]:
         """Get overall sentiment statistics"""

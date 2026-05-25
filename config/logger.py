@@ -4,7 +4,9 @@
 
 import logging
 import os
+import sys
 from logging.handlers import RotatingFileHandler
+
 
 def setup_logger(name: str, log_level: int = logging.WARNING) -> logging.Logger:
     """
@@ -39,11 +41,12 @@ def setup_logger(name: str, log_level: int = logging.WARNING) -> logging.Logger:
     )
     file_handler.setLevel(log_level)
     
-    # Console handler for real-time monitoring
-    console_handler = logging.StreamHandler()
+    # Console handler with UTF-8 encoding for Windows compatibility
+    console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(log_level)
     
     # Format: [timestamp] LEVEL: message
+    # Use ASCII-safe formatting to avoid Windows console encoding issues
     formatter = logging.Formatter(
         '[%(asctime)s] %(levelname)s: %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S'

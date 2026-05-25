@@ -26,6 +26,7 @@ class ChatResponse(BaseModel):
     deterministic_insight: Optional[str] = None
     rag_context: Optional[str] = None
     session_id: Optional[str] = None
+    chart_data: Optional[Dict] = None
 
 class SessionRequest(BaseModel):
     """Request to create a new session."""

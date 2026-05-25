@@ -36,7 +36,7 @@ def generate_fallback_sql(question: str) -> Optional[str]:
 SELECT 
     DATEFROMPARTS(YEAR([Posting Date]), MONTH([Posting Date]), 1) AS [Month],
     SUM([Amount]) AS [Total Amount]
-FROM [dbo].[Fact_CustomerPayementDetail]
+FROM [dbo].[Fact_Customer_Payment_Detail]
 GROUP BY DATEFROMPARTS(YEAR([Posting Date]), MONTH([Posting Date]), 1)
 ORDER BY [Month]
         """.strip()
@@ -49,19 +49,19 @@ SELECT TOP 20
     [Customer No_],
     COUNT(*) AS [Transaction Count],
     COUNT(DISTINCT [Document No_]) AS [Document Count]
-FROM [dbo].[D_CustomerLedgerEntry]
+FROM [dbo].[Customer_ledger_entry_DW]
 GROUP BY [Customer No_]
 ORDER BY [Transaction Count] DESC
             """.strip()
         else:
-            # For sales, use D_ValueEntries which has Sales Amount and dates
+            # For sales, use Fact_Sales which contains amounts and dates
             return """
 SELECT 
-    DATEFROMPARTS(YEAR([Posting Date]), MONTH([Posting Date]), 1) AS [Month],
-    SUM([Sales Amount (Actual)]) AS [Total Sales]
-FROM [dbo].[D_ValueEntries]
-WHERE [Sales Amount (Actual)] IS NOT NULL
-GROUP BY DATEFROMPARTS(YEAR([Posting Date]), MONTH([Posting Date]), 1)
+    DATEFROMPARTS(YEAR([Date]), MONTH([Date]), 1) AS [Month],
+    SUM([Sales Amount]) AS [Total Sales]
+FROM [dbo].[Fact_Sales]
+WHERE [Sales Amount] IS NOT NULL
+GROUP BY DATEFROMPARTS(YEAR([Date]), MONTH([Date]), 1)
 ORDER BY [Month]
             """.strip()
     
@@ -73,28 +73,28 @@ SELECT TOP 10
     [Customer No_],
     COUNT(*) AS [Number of Transactions],
     COUNT(DISTINCT [Document No_]) AS [Number of Documents]
-FROM [dbo].[D_CustomerLedgerEntry]
+FROM [dbo].[Customer_ledger_entry_DW]
 GROUP BY [Customer No_]
 ORDER BY [Number of Transactions] DESC
             """.strip()
         elif 'vendor' in question_lower:
             return """
 SELECT TOP 10
-    [Entry No_],
-    [Posting Date],
-    [Document No_],
-    [Description]
-FROM [dbo].[D_VendorLedgerEntry]
-ORDER BY [Posting Date] DESC
+    [Vendor_ID],
+    COUNT(*) AS [Number of Transactions],
+    SUM([Purchase_Amount]) AS [Total Purchases]
+FROM [dbo].[Fact_Purchase]
+GROUP BY [Vendor_ID]
+ORDER BY [Total Purchases] DESC
             """.strip()
         else:  # items
             return """
 SELECT TOP 10
     [Item No_],
     COUNT(*) AS [Transaction Count],
-    SUM([Sales Amount (Actual)]) AS [Total Sales]
-FROM [dbo].[D_ValueEntries]
-WHERE [Sales Amount (Actual)] IS NOT NULL
+    SUM([Sales Amount]) AS [Total Sales]
+FROM [dbo].[Fact_Sales]
+WHERE [Sales Amount] IS NOT NULL
 GROUP BY [Item No_]
 ORDER BY [Total Sales] DESC
             """.strip()
@@ -102,13 +102,13 @@ ORDER BY [Total Sales] DESC
     # Pattern 3: Recent transactions / entries / latest data
     if any(keyword in question_lower for keyword in ['recent', 'latest', 'last', 'entries', 'list', 'dernier', 'derniere', 'derniers', 'dernieres']):
         return """
-SELECT TOP 50
-    [Entry No_],
-    [Posting Date],
-    [Document No_],
-    [Description]
-FROM [dbo].[D_CustomerLedgerEntry]
-ORDER BY [Posting Date] DESC
+    SELECT TOP 50
+        [Entry No_],
+        [Posting Date],
+        [Document No_],
+        [Description]
+    FROM [dbo].[Customer_ledger_entry_DW]
+    ORDER BY [Posting Date] DESC
         """.strip()
     
     # Pattern 4: Ledger entries (all types)
@@ -120,7 +120,7 @@ SELECT TOP 100
     [Posting Date],
     [Document No_],
     [Description]
-FROM [dbo].[D_VendorLedgerEntry]
+FROM [dbo].[Fact_Purchase]
 ORDER BY [Entry No_] DESC
             """.strip()
         elif 'item' in question_lower:
@@ -131,7 +131,7 @@ SELECT TOP 100
     [Item No_],
     [Source No_],
     [Document No_]
-FROM [dbo].[D_ItemLedgerEntry]
+FROM [dbo].[Item_ledger_entry_DW]
 ORDER BY [Entry No_] DESC
             """.strip()
         else:  # Default to customer ledger
@@ -141,22 +141,22 @@ SELECT TOP 100
     [Posting Date],
     [Document No_],
     [Description]
-FROM [dbo].[D_CustomerLedgerEntry]
+FROM [dbo].[Customer_ledger_entry_DW]
 ORDER BY [Entry No_] DESC
             """.strip()
     
     # Pattern 5: Item/locations
     if 'item' in question_lower or 'article' in question_lower or 'location' in question_lower or 'warehouse' in question_lower or 'store' in question_lower:
         return """
-SELECT TOP 100
-    [Item No_],
-    [Location Code],
-    COUNT(*) AS [Entry Count],
-    SUM([Valued Quantity]) AS [Total Quantity Valued]
-FROM [dbo].[D_ValueEntries]
-WHERE [Location Code] IS NOT NULL
-GROUP BY [Item No_], [Location Code]
-ORDER BY [Total Quantity Valued] DESC
+    SELECT TOP 100
+        [Item No_],
+        [Location Code],
+        COUNT(*) AS [Entry Count],
+        SUM([Sales Amount]) AS [Total Quantity Valued]
+    FROM [dbo].[Fact_Sales]
+    WHERE [Location Code] IS NOT NULL
+    GROUP BY [Item No_], [Location Code]
+    ORDER BY [Total Quantity Valued] DESC
         """.strip()
     
     # Default pattern: Show entries from main table
@@ -167,7 +167,7 @@ SELECT TOP 50
     [Posting Date],
     [Document No_],
     [Description]
-FROM [dbo].[D_CustomerLedgerEntry]
+FROM [dbo].[Customer_ledger_entry_DW]
 ORDER BY [Entry No_] DESC
         """.strip()
     
@@ -178,6 +178,6 @@ SELECT TOP 50
     [Posting Date],
     [Document No_],
     [Description]
-FROM [dbo].[D_CustomerLedgerEntry]
+FROM [dbo].[Customer_ledger_entry_DW]
 ORDER BY [Entry No_] DESC
     """.strip()

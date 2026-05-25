@@ -24,6 +24,11 @@ class Settings:
     OLLAMA_URL: str = os.getenv('OLLAMA_URL', 'http://localhost:11434/api/generate')
     OLLAMA_MODEL: str = os.getenv('OLLAMA_MODEL', 'mistral')
 
+    # Groq API settings
+    GROQ_API_KEY: str = os.getenv('GROQ_API_KEY', '')
+    GROQ_MODEL: str = os.getenv('GROQ_MODEL', 'llama-3.1-8b-instant')
+    GROQ_URL: str = 'https://api.groq.com/openai/v1/chat/completions'
+
     # FastAPI settings
     API_HOST: str = os.getenv('API_HOST', 'localhost')
     API_PORT: int = int(os.getenv('API_PORT', '8000'))

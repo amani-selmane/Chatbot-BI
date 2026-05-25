@@ -177,9 +177,47 @@ class BIAssistant:
             return f"{self.BASE_POWER_BI_URL}?filter={filter_expression}"
         return self.BASE_POWER_BI_URL
     
-    def format_response(self, kpi_type: KPIType, kpi_value: float) -> str:
-        """Format KPI response"""
-        return f"{kpi_type.value}: {kpi_value:,.0f} BnFCFA"
+    def format_response(self, kpi_type: KPIType, kpi_value: float, parsed: dict = None) -> str:
+        """Format KPI response as structured BI dashboard."""
+        # Format number with space as thousands separator (French convention)
+        formatted_value = f"{kpi_value:,.0f} FCFA"
+
+        # Build scope label
+        scope = ""
+        if parsed:
+            company = parsed.get('company')
+            companies = parsed.get('companies', [])
+            year = parsed.get('year', '')
+            month_num = parsed.get('month')
+            month_names = {
+                1:'Janvier',2:'Février',3:'Mars',4:'Avril',5:'Mai',6:'Juin',
+                7:'Juillet',8:'Août',9:'Septembre',10:'Octobre',11:'Novembre',12:'Décembre'
+            }
+            period = f"{month_names.get(month_num, '')} {year}".strip() if year else ""
+            scope_label = company if company else " & ".join(companies) if companies else "Toutes sociétés"
+        else:
+            period = ""
+            scope_label = "PEM & SAPEC"
+
+        period_line = f"| Période | {period} |" if period else ""
+        scope_line = f"| Société(s) | {scope_label} |"
+
+        return (
+            f"## 📊 Tableau de Bord — {kpi_type.value}\n\n"
+            f"🔑 **Indicateurs Clés**\n\n"
+            f"| Métrique | Valeur |\n"
+            f"|---|---|\n"
+            f"| {kpi_type.value} | **{formatted_value}** |\n"
+            f"{period_line}\n"
+            f"{scope_line}\n"
+            f"| Devise | FCFA (Franc CFA — XOF) |\n\n"
+            f"📈 **Analyse**\n\n"
+            f"Le {kpi_type.value.lower()} s'élève à **{formatted_value}**"
+            f"{(' pour la période ' + period) if period else ''}"
+            f" — société(s) : {scope_label}.\n\n"
+            f"> 💱 *1 EUR ≈ 656 FCFA — 1 milliard FCFA ≈ 1,5 million EUR*\n\n"
+            f"💡 Cliquez sur le bouton **Power BI Dashboard** ci-dessous pour explorer l'analyse détaillée."
+        )
     
     def get_mock_kpi_value(self, parsed_query: Dict) -> float:
         """
@@ -330,13 +368,13 @@ class BIAssistant:
         # Use provided value or generate mock
         if kpi_value is None:
             kpi_value = self.get_mock_kpi_value(parsed)
-        
-        # Format response
-        response = self.format_response(parsed['kpi_type'], kpi_value)
-        
+
+        # Format response with full context
+        response = self.format_response(parsed['kpi_type'], kpi_value, parsed)
+
         # Generate link
         link = self.generate_power_bi_link(parsed['filters'])
-        
+
         return response, link
     
     def is_bi_question(self, question: str) -> bool:

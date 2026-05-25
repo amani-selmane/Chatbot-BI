@@ -10,21 +10,64 @@ from services.llm_service import call_ollama
 from utils.prompts import INSIGHTS_GENERATION_PROMPT
 
 
-def generate_simple_response(data: List[Dict[str, Any]], question: Optional[str] = None, conversation_history: Optional[List[Dict[str, Any]]] = None) -> str:
+def generate_simple_response(data, question: Optional[str] = None, conversation_history: Optional[List[Dict[str, Any]]] = None) -> str:
     """
     Return a concise one-sentence French response.
     
-    If conversation_history provided, may add context comparisons.
-
-    Rules:
-    - TOP N query: format and display all N rows with names/values
-    - Monthly/Yearly queries: display all time periods with values
-    - Single-row KPI: return direct KPI sentence with value.
-    - Multi-row/table: redirect to Power BI dashboard.
-    - With history: try to add comparison if relevant
+    If data is a string (e.g., BI result), return it directly.
+    If data is a list of dicts, process normally.
     """
     if not data:
         return "Aucune donnée n'a été trouvée."
+    
+    # Handle non-list data (e.g., string from BI or sentiment)
+    if isinstance(data, str):
+        return data
+    
+    # Handle dict (single row result)
+    if isinstance(data, dict):
+        return _format_single_row(data)
+    
+    # Handle list - existing logic
+    if not isinstance(data, list):
+        return str(data)
+    
+    # Handle list (list of dicts) - main case for SQL results
+    if len(data) == 0:
+        return "Aucune donnée n'a été trouvée."
+    
+    # For lists, use the first row or pick relevant one
+    if len(data) == 1:
+        result = _format_single_row(data[0])
+        if result:
+            return result
+    
+    # Multiple rows - format top rows
+    lines = []
+    for i, row in enumerate(data[:5]):
+        result = _format_single_row(row)
+        if result:
+            lines.append(f"{i+1}. {result}")
+    
+    if lines:
+        return "\n".join(lines)
+    
+    return "Plusieurs résultats trouvés."
+
+
+def _format_single_row(row) -> str:
+    """Format a single row dict for display."""
+    if not isinstance(row, dict):
+        return str(row)
+    
+    for key, value in row.items():
+        if isinstance(value, (int, float, Decimal)):
+            try:
+                return f"Le {key} est {float(value):,.2f}€"
+            except:
+                return f"Le {key} est {value}"
+    
+    return str(row)
 
     # Check if this is a TOP N CUSTOMERS query
     if question and _is_top_customers_query(question):
